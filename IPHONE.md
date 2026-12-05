@@ -11,7 +11,7 @@ Appen byggs i **Codemagic** (Mac i molnet) från ett Git-repo och laddas upp til
 - Larmet på iPhone är en **tidskänslig notis**, som kommer fram även när Fokus är på. Den upprepas var tionde minut, precis som på Android. Appen frågar om notistillstånd vid ihopkopplingen.
 - Prenumerationen köps via App Store, och introduktionserbjudandet med en gratis månad läggs på automatiskt. Länken går till App Stores prenumerationssida.
 - Egna iPhone-texter på 15 språk (`lib/strings_ios.dart`): App Store i stället för Google Play, och notistillstånd i stället för Androids larmtillstånd.
-- Servern skickar pushar som iPhone kan ta emot: tysta bakgrundspushar (`apns` i `push()` i `functions/index.js`). **Inte deployat ännu.**
+- Servern skickar pushar som iPhone kan ta emot: tysta bakgrundspushar (`apns` i `push()` i `functions/index.js`), deployat 2026-12-05.
 - `codemagic.yaml`: arbetsflödet `ios-testflight`.
 
 ## Skillnader mot Android som inte går att bygga bort
@@ -39,7 +39,6 @@ Appen byggs i **Codemagic** (Mac i molnet) från ett Git-repo och laddas upp til
 9. Starta bygget i Codemagic. Appen hamnar i TestFlight. Installera TestFlight på iPhonen och prova.
 
 ## Kvar att bygga på servern (innan iPhone-appen släpps)
-- **Deploya pushändringen** (`apns` i `push()`). Den påverkar inte Android.
 - **Säkert larm även när pushen inte kommer fram:** Servern skickar en *synlig* push till mottagarens iPhone, både när tillfället startar och när tiden har gått ut utan incheckning. För det behövs en schemalagd kontroll, till exempel varje minut, och notistexter på 15 språk i servern. På Android behövs det inte.
 - **Kontroll av köp från App Store:** `onceVerifySub` kan i dag bara kontrollera köp från Google Play. Den ska få kontrollera App Store-köp via App Store Server API och ta emot Apples aviseringar (App Store Server Notifications V2) om förnyelse och uppsägning. Det är samma arbete som i FEEL/FINE och kan delas.
 - **Uppsägning vid radering:** Apple låter inte utvecklare säga upp en prenumeration. Appens text säger redan att man själv ska säga upp den i App Store. Servern ska bara låta bli att försöka.
