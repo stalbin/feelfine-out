@@ -28,7 +28,7 @@ Appen byggs i **Codemagic** (Mac i molnet) från ett Git-repo och laddas upp til
 3. **App Store Connect → Appar → +:** ny app för iOS med namnet FEEL/FINE OUT och bundle-id `frl.albinsson.feelfineonce`. Skriv upp appens **Apple ID**, som är en siffra.
 4. **Firebase Console → projektet feelfine-acf3d → Lägg till app → iOS:** bundle-id `frl.albinsson.feelfineonce`. Ge mig app-id:t (`1:967226356621:ios:…`) och API-nyckeln från `GoogleService-Info.plist`, så lägger jag in dem i `lib/firebase_options.dart`. Utan dem startar appen men kan inte koppla ihop.
 5. **Push:** Har du redan laddat upp APNs-nyckeln (`.p8`) för FEEL/FINE i Firebase gäller den för hela utvecklarkontot. Ladda upp samma nyckel under den nya iOS-appen i Firebase Console → Projektinställningar → Cloud Messaging → Apple-appkonfiguration.
-6. **Git-repo:** Codemagic bygger från ett Git-repo. OUT har inget repo än. Säg till om jag ska skapa ett privat repo, till exempel `stalbin/feelfine-out`, och pusha koden dit. Nycklar och lösenord följer inte med.
+6. ~~Git-repo~~ **Klart 2026-12-05:** privat repo `stalbin/feelfine-out` (https://github.com/stalbin/feelfine-out). Nycklar och lösenord ingår inte.
 7. **Codemagic:** lägg till repot. API-nyckeln `FEELFINE_ASC` finns redan under Teams → Integrations och fungerar för båda apparna. Sätt `APP_STORE_APPLE_ID` i `codemagic.yaml`; ger du mig siffran gör jag det.
 8. **Prenumerationen:** App Store Connect → appen → Prenumerationer:
    - grupp *FEEL/FINE OUT*
