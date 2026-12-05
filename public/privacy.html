@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Privacy policy for FEEL/FINE OUT</title>
+</head>
+<body style="font-family:sans-serif;max-width:720px;margin:0 auto;padding:32px 16px;line-height:1.6;background:#ffffff;color:#111111">
+<p>Language: <b>English</b> | <a href="privacy-sv.html">Svenska</a></p>
+<h1>Privacy policy for FEEL/FINE OUT</h1>
+<p>Last updated: 5 December 2026</p>
+<h2 id="controller">Controller</h2>
+<p>The controller is Staffan Albinsson. You can reach me at staffan@albinsson.frl.</p>
+<h2 id="what">What the app does</h2>
+<p>FEEL/FINE OUT is for a single occasion, for example when someone is out for the evening. Two phones are paired with a code. The person going out starts an outing with a time and their phone number. The other phone receives the time and sounds an alarm if the person who is out has not checked in on time. The alarm is scheduled on and rings on the recipient's phone. The server sends no text messages or emails, and the app shares no location.</p>
+<h2 id="data">What data is stored</h2>
+<ul>
+<li><b>Account:</b> an anonymous account (Firebase Authentication) with no email address or password.</li>
+<li><b>Name:</b> the name you enter in the app, so the person you are paired with can see who you are.</li>
+<li><b>Pairings:</b> which accounts are paired with each other (at most five per account) and their names. Pairing codes are valid for 15 minutes and are then deleted.</li>
+<li><b>Outings:</b> the time, your phone number and when the outing started. This is deleted from the server when the outing ends, and at the latest 12 hours after the agreed time. On the recipient's phone it is stored locally until the outing is over, so the alarm can show your number. If the same time is repeated on several days in a row (at most seven), the data is kept until the last day is over.</li>
+<li><b>Notifications:</b> a technical identifier for the phone (a token), needed to send notifications between paired phones, and your chosen language.</li>
+<li><b>Usage:</b> when the app was last used. This is used to remove abandoned accounts.</li>
+<li><b>Technical logs:</b> server logs that may contain technical details, for example when errors occur.</li>
+</ul>
+<p>The app has no ads, uses no analytics and sells no data. It does not collect location.</p>
+<h2 id="shared">What the person you are paired with sees</h2>
+<p>The person you are paired with sees your name. When you start an outing, they receive the time and your phone number. When you check in, they see the time you checked in. If the alarm goes off, they can call or text you from their own phone.</p>
+<h2 id="subscription">Subscription</h2>
+<p>The app is free for one month from the first pairing. After that, one of the two paired people needs a yearly subscription bought in Google Play. One subscription covers both. Payment is handled by Google, and I never receive your card details. I store the purchase identifier (a token), the subscription status and end date, and when the free period ends, to check which pairings have access.</p>
+<p>Removing the app does not cancel the subscription. You cancel it in the Play Store. If you choose “Remove me completely” in the app, or if your account is removed automatically (see below), I cancel any subscription in Google Play. The paid period is not refunded, but no further payments are taken.</p>
+<h2 id="inactive">Unused accounts</h2>
+<p>If the app has not been used for a year and the phone no longer receives notifications (for example because the app was uninstalled), the account is removed automatically with all data, and any subscription is cancelled.</p>
+<h2 id="basis">Why the data is processed and legal basis</h2>
+<p>The data is needed for the service to work: pairing phones, sending outings and check-ins between them, and checking the subscription. The legal basis is performance of the contract to use the app.</p>
+<h2 id="processors">Who handles the data</h2>
+<ul><li><b>Google (Firebase):</b> sign-in (Firebase Authentication), database (Cloud Firestore), server functions (Cloud Functions) and notifications (Firebase Cloud Messaging). Google is a processor. The database is in the eur3 region, and the server functions run in europe-west1 (Belgium). Some Google services, such as notifications, may process data outside the EU/EEA. Google then uses contractual safeguards such as standard contractual clauses.</li>
+<li><b>Google Play:</b> purchases and subscriptions.</li></ul>
+<h2 id="retention">How long data is kept</h2>
+<p>Outings are deleted when they are over (see above). Other data is kept for as long as you have the account. If you remove a pairing, it is deleted on the server and on both phones. Technical logs at Google are kept for a limited time according to Google's own routines.</p>
+<h2 id="rights">Your rights</h2>
+<p>You have the right to request access to your data, have incorrect data corrected or deleted, request restriction of processing, object to processing and receive your data in a common format. You can also complain to a supervisory authority, for example the Swedish Authority for Privacy Protection (IMY) or the authority in your own country. Contact me at staffan@albinsson.frl and I will reply as soon as I can.</p>
+<h2 id="delete">Delete your account and data</h2>
+<p><b>In the app:</b> open Settings and choose “Remove me completely”. Your account, your name, your pairings (on both phones) and your notification data are then deleted, and any subscription is cancelled.</p>
+<p><b>Without the app:</b> the account is anonymous, so I cannot find it from a name or email address. If you have uninstalled the app, the account is removed automatically after a year (see above). If you want it removed sooner, email staffan@albinsson.frl with the name you used and the name of the person you were paired with, and I will try to find and delete it.</p>
+</body>
+</html>

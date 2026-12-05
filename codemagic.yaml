@@ -1,0 +1,41 @@
+# Bygger iPhone-appen FEEL/FINE OUT i Codemagic och laddar upp den till TestFlight.
+# Startas för hand i Codemagic (ingen automatisk start vid push).
+#
+# Engångsinställningar i Codemagic (se IPHONE.md):
+#   - Teams → Integrations → App Store Connect: samma API-nyckel som för FEEL/FINE
+#     (FEELFINE_ASC) fungerar, eftersom nyckeln gäller hela utvecklarkontot.
+#   - Sätt APP_STORE_APPLE_ID nedan till appens Apple ID (en siffra i App Store Connect → Appinformation).
+workflows:
+  ios-testflight:
+    name: FEEL/FINE OUT iOS till TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: FEELFINE_ASC
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: frl.albinsson.feelfineonce
+      vars:
+        APP_STORE_APPLE_ID: "0"
+    scripts:
+      - name: Hämta paket
+        script: flutter pub get
+      - name: Signeringsprofiler
+        script: xcode-project use-profiles
+      - name: Bygg IPA
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          flutter build ipa --release \
+            --build-number=$((LATEST + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Integritetspolicy för FEEL/FINE OUT</title>
+</head>
+<body style="font-family:sans-serif;max-width:720px;margin:0 auto;padding:32px 16px;line-height:1.6;background:#ffffff;color:#111111">
+<p>Språk: <a href="privacy.html">English</a> | <b>Svenska</b></p>
+<h1>Integritetspolicy för FEEL/FINE OUT</h1>
+<p>Senast uppdaterad: 5 december 2026</p>
+<h2 id="controller">Personuppgiftsansvarig</h2>
+<p>Personuppgiftsansvarig är Staffan Albinsson. Du når mig på staffan@albinsson.frl.</p>
+<h2 id="what">Vad appen gör</h2>
+<p>FEEL/FINE OUT är till för ett enskilt tillfälle, till exempel när någon är ute en kväll. Två telefoner kopplas ihop med en kod. Den som ska iväg startar ett tillfälle med ett klockslag och sitt telefonnummer. Den andra telefonen får tiden och ringer ett larm om den som är ute inte har checkat in i tid. Larmet schemaläggs och ringer i mottagarens telefon. Servern skickar inga SMS eller mejl, och appen delar ingen plats.</p>
+<h2 id="data">Vilka uppgifter som sparas</h2>
+<ul>
+<li><b>Konto:</b> ett anonymt konto (Firebase Authentication) utan mejladress eller lösenord.</li>
+<li><b>Namn:</b> det namn du skriver in i appen, så att den du är kopplad till ser vem du är.</li>
+<li><b>Kopplingar:</b> vilka konton som är kopplade till varandra (högst fem per konto) och deras namn. Kopplingskoder gäller i 15 minuter och raderas sedan.</li>
+<li><b>Tillfällen:</b> klockslaget, ditt telefonnummer och när tillfället startade. Uppgifterna raderas från servern när tillfället avslutas, och senast 12 timmar efter klockslaget. I mottagarens telefon sparas de lokalt tills tillfället är över, så att larmet kan visa ditt nummer. Upprepas samma klockslag flera dagar i följd (högst 7) sparas uppgifterna tills den sista dagen är över.</li>
+<li><b>Notiser:</b> en teknisk identifierare för telefonen (en så kallad token), som behövs för att skicka notiser mellan de kopplade telefonerna, samt ditt valda språk.</li>
+<li><b>Användning:</b> när appen senast användes. Det används för att ta bort konton som har övergetts.</li>
+<li><b>Tekniska loggar:</b> serverloggar som kan innehålla tekniska uppgifter, bland annat vid fel.</li>
+</ul>
+<p>Appen innehåller ingen reklam, använder inga analysverktyg och säljer inga uppgifter. Den samlar inte in plats.</p>
+<h2 id="shared">Vad den du är kopplad till ser</h2>
+<p>Den du är kopplad till ser ditt namn. När du startar ett tillfälle får hen klockslaget och ditt telefonnummer. När du checkar in ser hen vilket klockslag du checkade in. Om larmet går kan hen ringa eller skicka SMS till dig från sin egen telefon.</p>
+<h2 id="subscription">Prenumeration</h2>
+<p>Appen är gratis i en månad från den första kopplingen. Därefter behöver en av två kopplade personer en årlig prenumeration som köps i Google Play. En prenumeration räcker för båda. Betalningen hanteras av Google, och jag får aldrig dina kortuppgifter. Jag sparar köpets identifierare (en så kallad token), prenumerationens status och slutdatum samt när gratisperioden slutar, för att kontrollera vilka kopplingar som har tillgång.</p>
+<p>Att ta bort appen säger inte upp prenumerationen. Du säger upp den i Play Butik. Om du väljer ”Ta bort mig helt” i appen, eller om ditt konto tas bort automatiskt (se nedan), säger jag upp en eventuell prenumeration i Google Play. Den betalda perioden återbetalas inte, men inga fler betalningar dras.</p>
+<h2 id="inactive">Konton som inte används</h2>
+<p>Om appen inte har använts på ett år och telefonen inte längre tar emot notiser (appen har till exempel avinstallerats) tas kontot bort automatiskt med alla uppgifter, och en eventuell prenumeration sägs upp.</p>
+<h2 id="basis">Varför uppgifterna behandlas och rättslig grund</h2>
+<p>Uppgifterna behövs för att tjänsten ska fungera: att koppla ihop telefoner, skicka tillfällen och incheckningar mellan dem och kontrollera prenumerationen. Den rättsliga grunden är att fullgöra avtalet om att använda appen.</p>
+<h2 id="processors">Vilka som hanterar uppgifterna</h2>
+<ul><li><b>Google (Firebase):</b> inloggning (Firebase Authentication), databas (Cloud Firestore), serverfunktioner (Cloud Functions) och notiser (Firebase Cloud Messaging). Google är personuppgiftsbiträde. Databasen ligger i regionen eur3, och serverfunktionerna körs i europe-west1 (Belgien). Vissa av Googles tjänster, som notiser, kan behandla uppgifter även utanför EU/EES. Google använder då avtalsmekanismer som standardavtalsklausuler.</li>
+<li><b>Google Play:</b> köp och prenumerationer.</li></ul>
+<h2 id="retention">Hur länge uppgifterna sparas</h2>
+<p>Tillfällen raderas när de är över (se ovan). Övriga uppgifter sparas så länge du har kontot. Tar du bort en koppling raderas den på servern och i båda telefonerna. Tekniska loggar hos Google sparas en begränsad tid enligt Googles egna rutiner.</p>
+<h2 id="rights">Dina rättigheter</h2>
+<p>Du har rätt att begära tillgång till dina uppgifter, få felaktiga uppgifter rättade eller raderade, begära begränsning av behandlingen, invända mot behandlingen och få ut dina uppgifter i ett vanligt format. Du kan också lämna klagomål till en tillsynsmyndighet, till exempel Integritetsskyddsmyndigheten (IMY) eller myndigheten i ditt eget land. Kontakta mig på staffan@albinsson.frl så svarar jag så snart jag kan.</p>
+<h2 id="delete">Ta bort ditt konto och dina uppgifter</h2>
+<p><b>I appen:</b> öppna Inställningar och välj ”Ta bort mig helt”. Ditt konto, ditt namn, dina kopplingar (i båda telefonerna) och dina notisuppgifter tas då bort, och en eventuell prenumeration sägs upp.</p>
+<p><b>Utan appen:</b> kontot är anonymt, så jag kan inte hitta det utifrån ett namn eller en mejladress. Om du har avinstallerat appen tas kontot bort automatiskt efter ett år (se ovan). Vill du att det tas bort tidigare, mejla staffan@albinsson.frl med det namn du använde och namnet på den du var kopplad till, så försöker jag hitta och ta bort det.</p>
+</body>
+</html>

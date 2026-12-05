@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "967226356621",
+    "project_id": "feelfine-acf3d",
+    "storage_bucket": "feelfine-acf3d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:967226356621:android:21f31380f1d820102403c4",
+        "android_client_info": {
+          "package_name": "frl.albinsson.feelfine"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "967226356621-01qsk6df1gleifn3var1h1q9lji89ngo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZUrvwq1sD4kkKRtY5c4Fpfd4GUEBkMOM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "967226356621-01qsk6df1gleifn3var1h1q9lji89ngo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:967226356621:android:588a42b62560005b2403c4",
+        "android_client_info": {
+          "package_name": "frl.albinsson.feelfineonce"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "967226356621-01qsk6df1gleifn3var1h1q9lji89ngo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZUrvwq1sD4kkKRtY5c4Fpfd4GUEBkMOM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "967226356621-01qsk6df1gleifn3var1h1q9lji89ngo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
