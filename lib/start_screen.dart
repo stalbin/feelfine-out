@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'alarms.dart';
 import 'logic.dart';
-import 'main.dart' show showSnack;
+import 'main.dart' show showSnack, shotMode;
 import 'store.dart';
 import 'subscription.dart';
 import 'strings.dart';
@@ -27,6 +27,11 @@ class _StartScreenState extends State<StartScreen> {
   void initState() {
     super.initState();
     if (widget.pairs.length == 1) _pairId = widget.pairs.first.pairId;
+    // Skärmbildsläget: ett ifyllt exempel.
+    if (shotMode == 'start') {
+      _time = const TimeOfDay(hour: 23, minute: 0);
+      _phone.text = '+46 70 123 45 67';
+    }
   }
 
   /// Nästa gång klockslaget inträffar (i dag eller i morgon).

@@ -1,4 +1,6 @@
+import 'dart:io' show Directory, File, Platform;
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart';
 import 'alarm_screen.dart';
@@ -17,6 +19,50 @@ final GlobalKey<ScaffoldMessengerState> messengerKey =
 
 void showSnack(String text) =>
     messengerKey.currentState?.showSnackBar(SnackBar(content: Text(text)));
+
+// Skärmbildsläge för App Store-bilderna: bara i debug-byggen (simulatorn). Läget (out, incoming, start eller
+// alarm) står i filen feelfine_shot.txt i appens tmp-mapp, som byggflödet skriver, eller i miljövariabeln
+// FEELFINE_SHOT. Exempeldata läggs i telefonens lagring och Firebase används inte.
+final String shotMode = _readShotMode();
+
+String _readShotMode() {
+  if (!kDebugMode) return '';
+  final env = Platform.environment['FEELFINE_SHOT'] ?? '';
+  if (env.isNotEmpty) return env;
+  try {
+    return File('${Directory.systemTemp.path}/feelfine_shot.txt').readAsStringSync().trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+Future<void> _seedShot() async {
+  final sv = appLang.value == 'sv';
+  final mum = sv ? 'Mamma' : 'Mum';
+  final now = DateTime.now();
+  var at = DateTime(now.year, now.month, now.day, 23);
+  if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+  final late = now.subtract(const Duration(minutes: 12)).millisecondsSinceEpoch;
+  await Store.setName('Emma');
+  await Store.removeIncoming('p2');
+  await Store.setOutgoing(null);
+  if (shotMode == 'out' || shotMode == 'start') {
+    await Store.setPairs([Pair('p1', mum)]);
+    if (shotMode == 'out') await Store.setOutgoing(Session('p1', 's1', mum, at.millisecondsSinceEpoch, ''));
+  } else {
+    await Store.setName(mum);
+    await Store.setPairs([Pair('p2', 'Emma')]);
+    await Store.putIncoming(Session('p2', 's2', 'Emma',
+        shotMode == 'alarm' ? late : at.millisecondsSinceEpoch, '+46701234567'));
+  }
+  if (shotMode == 'start') {
+    Future.delayed(const Duration(seconds: 2), () async {
+      final pairs = await Store.pairs();
+      navigatorKey.currentState
+          ?.push(MaterialPageRoute(builder: (_) => StartScreen(pairs: pairs)));
+    });
+  }
+}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -77,6 +123,7 @@ class OnceApp extends StatelessWidget {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: onceTheme(Brightness.light),
         darkTheme: onceTheme(Brightness.dark),
+        debugShowCheckedModeBanner: false,
         home: const StartupGate(),
       ),
     );
@@ -96,6 +143,10 @@ class _StartupGateState extends State<StartupGate> {
   Future<bool> _start() async {
     final l = await Store.lang();
     if (l != null && supportedLangs.contains(l)) appLang.value = l;
+    if (shotMode.isNotEmpty) {
+      await _seedShot();
+      return true;
+    }
     await Alarms.init(onTap: _onNotificationTap);
     if (!firebaseConfigured) return false;
     await initFirebase().timeout(const Duration(seconds: 20));
@@ -284,6 +335,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _onOpen() async {
     _reload();
+    if (shotMode.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => openOverdueAlarm());
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => openOverdueAlarm());
     try {
       await registerDevice();
@@ -305,7 +360,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<_HomeData> _load() async => _HomeData(await Store.pairs(),
-      await Store.incoming(), await Store.outgoing(), await Alarms.permissionsOk());
+      await Store.incoming(), await Store.outgoing(),
+      shotMode.isNotEmpty || await Alarms.permissionsOk());
 
   Future<void> _end(Session o, String reason) async {
     if (reason == 'cancel') {

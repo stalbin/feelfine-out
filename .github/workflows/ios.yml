@@ -3,6 +3,7 @@
 # Kräver secrets i det här repot: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API-nyckel, Team Key med
 # rollen Admin) och ASC_TEAM_ID – samma värden som i de andra app-repona. Signeringen sköts av Xcode med Apples
 # molncertifikat. Byggnumret är körningens nummer; versionen kommer från pubspec.yaml.
+# Skärmbilder för App Store (iPhone 6,9" och medium, iPad 13", engelska och svenska) hamnar under "Artifacts": ios-skarmbilder.
 name: Bygg iPhone-appen
 
 on:
@@ -112,6 +113,107 @@ jobs:
             -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" 2>&1 | tee export.log | grep -E "error|Upload|\*\*" \
             || { tail -40 export.log; exit 1; }
           echo "Uppladdat bygge ${{ github.run_number }}. Det syns i TestFlight efter Apples behandling (oftast 5–30 minuter)."
+
+      - name: Skärmbilder i simulatorn
+        # Ett debug-bygge för simulatorn med skärmbildsläget (filen feelfine_shot.txt i appens tmp-mapp): exempeldata, ingen Firebase.
+        # Körs efter uppladdningen och stoppar den aldrig.
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          flutter build ios --simulator --debug
+          # App Store kräver 6,9-tumsbilder (1320×2868): iPhone 17 Pro Max eller 16 Pro Max, med senaste iOS
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          d = json.load(sys.stdin)["devices"]
+          def ver(k):
+              return [int(x) for x in re.findall(r"\d+", k.split("iOS")[-1])] if "iOS" in k else []
+          phones = [(ver(k), x["name"], x["udid"]) for k, v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")]
+          for want in ("iPhone 17 Pro Max", "iPhone 16 Pro Max"):
+              hit = sorted(p for p in phones if p[1] == want)
+              if hit:
+                  print(hit[-1][2]); print(hit[-1][1], hit[-1][0], file=sys.stderr); break
+          else:
+              sys.exit("Ingen iPhone 17/16 Pro Max-simulator: " + ", ".join(sorted({p[1] for p in phones})))')
+          APP=frl.albinsson.feelfineonce
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          mkdir -p skarmbilder
+          # Läget skrivs till appens tmp-mapp, där appen läser det vid starten
+          DATA=$(xcrun simctl get_app_container "$UDID" $APP data)
+          mkdir -p "$DATA/tmp"
+          shoot() {  # shoot <fil> <läge>
+            xcrun simctl terminate "$UDID" $APP 2>/dev/null || true
+            echo "$2" > "$DATA/tmp/feelfine_shot.txt"
+            xcrun simctl launch "$UDID" $APP
+            sleep 15
+            xcrun simctl io "$UDID" screenshot "skarmbilder/$1.png"
+          }
+          for L in en sv; do
+            case $L in en) LOC=en_US ;; sv) LOC=sv_SE ;; esac
+            xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array $L
+            xcrun simctl spawn "$UDID" defaults write -g AppleLocale $LOC
+            mkdir -p skarmbilder/butik-$L skarmbilder/butik-medium-$L
+            if [ $L = en ]; then
+              # iOS visar egna notiser strax efter första starten (t.ex. om Apple Intelligence); vänta ut dem
+              echo out > "$DATA/tmp/feelfine_shot.txt"
+              xcrun simctl launch "$UDID" $APP
+              sleep 90
+            fi
+            shoot butik-$L/1-ute out
+            shoot butik-$L/2-mottagare incoming
+            shoot butik-$L/3-starta start
+            shoot butik-$L/4-larm alarm
+            # Medium display (iPhone med Dynamic Island, 6,3"): 1206×2622
+            for f in skarmbilder/butik-$L/*.png; do
+              sips -z 2622 1206 "$f" --out "skarmbilder/butik-medium-$L/$(basename "$f")" > /dev/null
+            done
+          done
+          # iPad 13" (2064×2752): appen stöder iPad, så App Store kräver de bilderna också
+          xcrun simctl shutdown "$UDID" || true
+          IPAD=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          d = json.load(sys.stdin)["devices"]
+          def ver(k):
+              return [int(x) for x in re.findall(r"\d+", k.split("iOS")[-1])] if "iOS" in k else []
+          pads = sorted((ver(k), x["name"], x["udid"]) for k, v in d.items() if "iOS" in k for x in v
+                        if x["name"].startswith("iPad Pro 13"))
+          if not pads: sys.exit("Ingen iPad Pro 13-simulator")
+          print(pads[-1][2]); print(pads[-1][1], pads[-1][0], file=sys.stderr)')
+          UDID=$IPAD
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          DATA=$(xcrun simctl get_app_container "$UDID" $APP data)
+          mkdir -p "$DATA/tmp"
+          for L in en sv; do
+            case $L in en) LOC=en_US ;; sv) LOC=sv_SE ;; esac
+            xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array $L
+            xcrun simctl spawn "$UDID" defaults write -g AppleLocale $LOC
+            mkdir -p skarmbilder/butik-ipad-$L
+            if [ $L = en ]; then
+              echo out > "$DATA/tmp/feelfine_shot.txt"
+              xcrun simctl launch "$UDID" $APP
+              sleep 90
+            fi
+            shoot butik-ipad-$L/1-ute out
+            shoot butik-ipad-$L/2-mottagare incoming
+            shoot butik-ipad-$L/3-starta start
+            shoot butik-ipad-$L/4-larm alarm
+          done
+          for f in skarmbilder/*/*.png; do
+            echo "$f $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-skarmbilder
+          path: skarmbilder/
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         if: always()
