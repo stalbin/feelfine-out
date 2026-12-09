@@ -1,0 +1,123 @@
+# Bygger iPhone-appen FEEL/FINE OUT (Flutter) på en Mac hos GitHub och laddar upp den till TestFlight, som de andra apparna
+# (ersätter Codemagic-flödet i codemagic.yaml; samma upplägg som i stalbin/feelfine). Startas för hand: Actions → "Bygg iPhone-appen" → Run workflow.
+# Kräver secrets i det här repot: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API-nyckel, Team Key med
+# rollen Admin) och ASC_TEAM_ID – samma värden som i de andra app-repona. Signeringen sköts av Xcode med Apples
+# molncertifikat. Byggnumret är körningens nummer; versionen kommer från pubspec.yaml.
+name: Bygg iPhone-appen
+
+on:
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Ladda upp till TestFlight"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Välj Xcode 26 eller senare
+        run: |
+          # App Store Connect tar bara emot appar byggda med iOS 26 SDK eller senare (Xcode 27 från april 2027).
+          # Den nyaste installerade Xcode-versionen väljs (inte betaversioner).
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
+          V=$(xcodebuild -version | awk 'NR==1 {print $2}' | cut -d. -f1)
+          [ "$V" -ge 26 ] || { echo "Xcode $V är för gammal: App Store Connect kräver Xcode 26 eller senare"; exit 1; }
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Paket och tester
+        run: |
+          flutter --version
+          flutter pub get
+          if ls test/*_test.dart >/dev/null 2>&1; then flutter test; else echo "Inga tester i test/"; fi
+
+      - name: Bygg för iPhone (osignerat)
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+
+      - name: Signera och ladda upp till TestFlight
+        if: success() && inputs.testflight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TEAM_ID: ${{ secrets.ASC_TEAM_ID }}
+        run: |
+          # Blanksteg och radbrytningar som följt med när värdena klistrades in tas bort
+          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')
+          ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          TEAM_ID=$(printf '%s' "$TEAM_ID" | tr -d '[:space:]')
+          echo "Längder: ASC_KEY_ID ${#ASC_KEY_ID} (ska vara 10), ASC_ISSUER_ID ${#ASC_ISSUER_ID} (36), ASC_TEAM_ID ${#TEAM_ID} (10)"
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 TEAM_ID; do
+            [ -n "${!v}" ] || { echo "::error::Secret saknas i det här repot: $v"; exit 1; }
+          done
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          # Nyckeln skrivs om till en korrekt PEM-fil, även om radbrytningarna försvann när den klistrades in som secret.
+          # Bara längd och form skrivs i loggen, aldrig själva nyckeln.
+          python3 - "$KEY" <<'PY'
+          import base64, os, re, sys
+          raw = os.environ["ASC_KEY_P8"].replace("\r", "").replace("\\n", "\n")
+          has_begin, has_end = "BEGIN PRIVATE KEY" in raw, "END PRIVATE KEY" in raw
+          body = re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", raw)
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", body)
+          print(f"ASC_KEY_P8: {len(raw)} tecken, {raw.count(chr(10)) + 1} rader, BEGIN-rad: {has_begin}, END-rad: {has_end}, "
+                f"{len(body)} base64-tecken")
+          try:
+              der = base64.b64decode(body, validate=True)
+          except Exception as e:
+              sys.exit(f"::error::ASC_KEY_P8 är inte giltig base64 ({type(e).__name__}). Klistra in hela .p8-filen igen.")
+          if not der.startswith(b"\x30") or len(der) < 100:
+              sys.exit(f"::error::ASC_KEY_P8 ser inte ut som en privat nyckel ({len(der)} byte). Klistra in hela .p8-filen igen.")
+          lines = [body[i:i + 64] for i in range(0, len(body), 64)]
+          open(sys.argv[1], "w").write("-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n")
+          PY
+          trap 'rm -f "$KEY"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          set -o pipefail
+          # Arkivet byggs osignerat (automatisk signering vid arkivering kräver en utvecklingsprofil och därmed en
+          # registrerad telefon). Sedan signeras appen ad hoc med Runner.entitlements, så att push-rättigheten
+          # (aps-environment) följer med; exporten nedan signerar om med Apples molnhanterade distributionscertifikat.
+          xcodebuild archive -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO 2>&1 | tee archive.log | grep -E "error:|\*\*" \
+            || { tail -40 archive.log; exit 1; }
+          APPDIR="$RUNNER_TEMP/App.xcarchive/Products/Applications/Runner.app"
+          find "$APPDIR/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign -f -s - {} \;
+          codesign -f -s - --entitlements ios/Runner/Runner.entitlements "$APPDIR"
+          codesign -d --entitlements - "$APPDIR" 2>/dev/null | grep -q aps-environment || { echo "::error::Push-rättigheten saknas i appen"; exit 1; }
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" 2>&1 | tee export.log | grep -E "error|Upload|\*\*" \
+            || { tail -40 export.log; exit 1; }
+          echo "Uppladdat bygge ${{ github.run_number }}. Det syns i TestFlight efter Apples behandling (oftast 5–30 minuter)."
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xcodebuild-logg
+          path: |
+            archive.log
+            export.log
+          if-no-files-found: ignore
