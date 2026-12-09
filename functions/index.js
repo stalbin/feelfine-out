@@ -10,7 +10,7 @@
 // Alla dokument skrivs bara av servern (klienten har ingen direkt åtkomst till
 // Firestore), så projektets befintliga firestore.rules behöver inte ändras.
 
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onMessagePublished } = require("firebase-functions/v2/pubsub");
 const { getAuth } = require("firebase-admin/auth");
@@ -486,6 +486,83 @@ async function syncPurchase(token, expectUid, now) {
   return { uid, isNew: isNew && paidUntil({ sub }) > now };
 }
 
+// ---- App Store (iPhone): samma kontroll som i FEEL/FINE (functions/appstore.js) ----
+const appstore = require("./appstore");
+
+// Kontrollerar en App Store-transaktion (JWS från StoreKit 2 eller från Apples avisering) och sparar den.
+// Ny installation (nytt anonymt id) med samma Apple-ID: köpet flyttas hit, som för Google Play.
+async function syncApplePurchase(jws, expectUid, now, renewal) {
+  const t = appstore.verifyJws(jws);
+  if (t.bundleId !== PACKAGE_NAME) throw new HttpsError("invalid-argument", "wrong-app");
+  if (t.productId !== SUB_ID) throw new HttpsError("invalid-argument", "wrong-product");
+  const orig = String(t.originalTransactionId || "");
+  if (!orig) throw new HttpsError("invalid-argument", "no-transaction");
+  const keyRef = subTokens.doc(tokenKey("apple:" + orig));
+  let uid = expectUid || null;
+  if (!uid) {
+    const k = await keyRef.get();
+    if (k.exists) uid = k.data().uid;
+  }
+  if (!uid) return { uid: null, isNew: false };
+  const ref = devices.doc(uid);
+  let isNew = false;
+  let sub = null;
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const k = await tx.get(keyRef);
+    const old = snap.exists ? snap.data().sub : null;
+    sub = appstore.subFromApple(t, renewal, old, now);
+    sub.signedAt = Number(t.signedDate) || now;
+    isNew = !old || paidUntil({ sub: old }) <= now;
+    const same = old && old.store === "app_store" && old.token === sub.token;
+    if (!old || (same ? sub.signedAt >= (old.signedAt || 0) : sub.expiry >= (old.expiry || 0))) {
+      tx.set(ref, { sub }, { merge: true });
+    }
+    tx.set(keyRef, { uid, updatedAt: now, store: "app_store" }, { merge: true });
+    if (k.exists && k.data().uid !== uid) {
+      tx.set(devices.doc(k.data().uid), { sub: FieldValue.delete() }, { merge: true });
+    }
+  });
+  return { uid, isNew: isNew && paidUntil({ sub }) > now };
+}
+
+// Aviseringar från App Store (App Store Server Notifications V2). Adressen läggs in i App Store Connect.
+exports.onceAppStoreNotification = onRequest({ region: REGION }, async (req, res) => {
+  if (req.method !== "POST") {
+    res.status(405).send("POST only");
+    return;
+  }
+  let n;
+  try {
+    n = appstore.verifyJws(req.body && req.body.signedPayload);
+  } catch (err) {
+    console.error("onceAppStoreNotification: bad payload", err.message || err);
+    res.status(400).send("bad payload");
+    return;
+  }
+  const d = n.data || {};
+  if (n.notificationType === "TEST") {
+    console.log("App Store test notification received", d.environment);
+    res.status(200).send("ok");
+    return;
+  }
+  if (d.bundleId && d.bundleId !== PACKAGE_NAME) {
+    res.status(200).send("other app");
+    return;
+  }
+  try {
+    const renewal = d.signedRenewalInfo ? appstore.verifyJws(d.signedRenewalInfo) : null;
+    if (d.signedTransactionInfo) {
+      const r = await syncApplePurchase(d.signedTransactionInfo, null, Date.now(), renewal);
+      if (r.uid && r.isNew) await tellPartnersSubscribed(r.uid);
+    }
+    res.status(200).send("ok");
+  } catch (err) {
+    console.error("onceAppStoreNotification failed", n.notificationType, err.message || err);
+    res.status(500).send("error");
+  }
+});
+
 // Berätta för kopplingarna att någon har börjat prenumerera.
 async function tellPartnersSubscribed(uid) {
   const me = await devData(uid);
@@ -498,15 +575,17 @@ async function tellPartnersSubscribed(uid) {
 exports.onceVerifySub = onCall(opts, async (request) => {
   const uid = requireUid(request);
   const token = request.data && request.data.token;
-  if (typeof token !== "string" || token.length < 10 || token.length > 4096) {
+  const apple = request.data && request.data.store === "app_store";
+  if (typeof token !== "string" || token.length < 10 || token.length > (apple ? 16384 : 4096)) {
     throw new HttpsError("invalid-argument", "token");
   }
   let r;
   try {
-    r = await syncPurchase(token, uid, Date.now());
+    r = apple ? await syncApplePurchase(token, uid, Date.now(), null) : await syncPurchase(token, uid, Date.now());
   } catch (err) {
-    console.error("onceVerifySub failed for", uid, err.message || err);
-    throw new HttpsError("unavailable", "play-api");
+    console.error("onceVerifySub failed for", uid, apple ? "(App Store)" : "(Play)", err.message || err);
+    if (err instanceof HttpsError) throw err;
+    throw new HttpsError(apple ? "invalid-argument" : "unavailable", apple ? "app-store" : "play-api");
   }
   if (r.isNew) await tellPartnersSubscribed(uid);
   return { ok: true };
@@ -534,6 +613,8 @@ exports.oncePlayNotification = onMessagePublished({ topic: RTDN_TOPIC, region: R
 async function cancelPlaySubscription(dev, uid) {
   const s = dev && dev.sub;
   if (!s || !s.token || !s.autoRenew || !s.expiry || s.expiry <= Date.now()) return false;
+  // En prenumeration i App Store kan bara användaren själv säga upp.
+  if (s.store === "app_store") return false;
   try {
     const client = await playAuth.getClient();
     await client.request({
