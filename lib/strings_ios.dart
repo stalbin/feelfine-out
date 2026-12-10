@@ -4,6 +4,9 @@
 
 const Map<String, Map<String, String>> iosStrings = {
   'sv': {
+    'sub_name': "FEEL/FINE OUT – årsprenumeration (1 år, förnyas automatiskt)",
+    'sub_terms': "Användarvillkor (EULA)",
+    'sub_privacy': "Integritetspolicy",
     'sub_manage': 'Hantera eller säg upp i App Store',
     'sub_info': 'Prenumerationen sägs upp i App Store (Inställningar → ditt namn → Prenumerationer), inte genom att ta bort appen. Att välja ”Ta bort mig helt” säger inte upp en prenumeration i App Store.',
     'sub_unavailable': 'App Store är inte tillgängligt just nu.',
@@ -12,6 +15,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'För att larmet ska synas och höras behöver appen få visa notiser. Larmet är tidskänsligt och kommer fram även när Fokus är på. Står ringknappen på ljudlöst hörs det inte, men det syns och vibrerar.',
   },
   'en': {
+    'sub_name': "FEEL/FINE OUT – yearly subscription (1 year, renews automatically)",
+    'sub_terms': "Terms of Use (EULA)",
+    'sub_privacy': "Privacy Policy",
     'sub_manage': 'Manage or cancel in the App Store',
     'sub_info': 'The subscription is cancelled in the App Store (Settings → your name → Subscriptions), not by removing the app. Choosing “Remove me completely” does not cancel an App Store subscription.',
     'sub_unavailable': 'The App Store is not available right now.',
@@ -20,6 +26,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'For the alarm to be seen and heard, the app needs permission to show notifications. The alarm is time-sensitive and gets through even when Focus is on. If the ring switch is set to silent it is not heard, but it is shown and vibrates.',
   },
   'fr': {
+    'sub_name': "FEEL/FINE OUT – abonnement annuel (1 an, renouvellement automatique)",
+    'sub_terms': "Conditions d'utilisation (EULA)",
+    'sub_privacy': "Politique de confidentialité",
     'sub_manage': "Gérer ou résilier dans l'App Store",
     'sub_info': "L'abonnement se résilie dans l'App Store (Réglages → votre nom → Abonnements), pas en supprimant l'application. Choisir « Me supprimer complètement » ne résilie pas un abonnement App Store.",
     'sub_unavailable': "L'App Store n'est pas disponible pour le moment.",
@@ -28,6 +37,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': "Pour que l'alarme soit vue et entendue, l'application doit pouvoir afficher des notifications. L'alarme est urgente et passe même quand un mode Concentration est activé. Si le bouton latéral est sur silencieux, elle n'est pas entendue, mais elle s'affiche et vibre.",
   },
   'es': {
+    'sub_name': "FEEL/FINE OUT – suscripción anual (1 año, se renueva automáticamente)",
+    'sub_terms': "Condiciones de uso (EULA)",
+    'sub_privacy': "Política de privacidad",
     'sub_manage': 'Gestionar o cancelar en el App Store',
     'sub_info': 'La suscripción se cancela en el App Store (Ajustes → tu nombre → Suscripciones), no al quitar la app. Elegir «Eliminarme por completo» no cancela una suscripción del App Store.',
     'sub_unavailable': 'El App Store no está disponible ahora mismo.',
@@ -36,6 +48,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'Para que la alarma se vea y se oiga, la app necesita permiso para mostrar notificaciones. La alarma es urgente y llega aunque esté activado un modo de concentración. Si el interruptor está en silencio no se oye, pero se muestra y vibra.',
   },
   'de': {
+    'sub_name': "FEEL/FINE OUT – Jahresabo (1 Jahr, verlängert sich automatisch)",
+    'sub_terms': "Nutzungsbedingungen (EULA)",
+    'sub_privacy': "Datenschutzerklärung",
     'sub_manage': 'Im App Store verwalten oder kündigen',
     'sub_info': 'Das Abo wird im App Store gekündigt (Einstellungen → dein Name → Abonnements), nicht durch Entfernen der App. „Mich vollständig entfernen“ kündigt kein App-Store-Abo.',
     'sub_unavailable': 'Der App Store ist gerade nicht verfügbar.',
@@ -44,6 +59,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'Damit der Alarm gesehen und gehört wird, muss die App Mitteilungen anzeigen dürfen. Der Alarm ist dringlich und kommt auch bei aktivem Fokus durch. Steht der Klingelschalter auf lautlos, ist er nicht zu hören, wird aber angezeigt und vibriert.',
   },
   'pl': {
+    'sub_name': "FEEL/FINE OUT – subskrypcja roczna (1 rok, odnawia się automatycznie)",
+    'sub_terms': "Warunki korzystania (EULA)",
+    'sub_privacy': "Polityka prywatności",
     'sub_manage': 'Zarządzaj lub anuluj w App Store',
     'sub_info': 'Subskrypcję anuluje się w App Store (Ustawienia → Twoje imię i nazwisko → Subskrypcje), a nie przez usunięcie aplikacji. Wybranie „Usuń mnie całkowicie” nie anuluje subskrypcji w App Store.',
     'sub_unavailable': 'App Store jest teraz niedostępny.',
@@ -52,6 +70,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'Aby alarm był widoczny i słyszalny, aplikacja potrzebuje zgody na powiadomienia. Alarm jest pilny i dociera nawet przy włączonym trybie skupienia. Gdy przełącznik dzwonka jest na wyciszeniu, nie słychać go, ale jest widoczny i wibruje.',
   },
   'da': {
+    'sub_name': "FEEL/FINE OUT – årsabonnement (1 år, fornyes automatisk)",
+    'sub_terms': "Brugsvilkår (EULA)",
+    'sub_privacy': "Privatlivspolitik",
     'sub_manage': 'Administrer eller opsig i App Store',
     'sub_info': 'Abonnementet opsiges i App Store (Indstillinger → dit navn → Abonnementer), ikke ved at fjerne appen. At vælge ”Fjern mig helt” opsiger ikke et abonnement i App Store.',
     'sub_unavailable': 'App Store er ikke tilgængelig lige nu.',
@@ -60,6 +81,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'For at alarmen kan ses og høres, skal appen have lov til at vise notifikationer. Alarmen er tidsfølsom og kommer igennem, selv når Fokus er slået til. Står ringekontakten på lydløs, høres den ikke, men den vises og vibrerer.',
   },
   'no': {
+    'sub_name': "FEEL/FINE OUT – årsabonnement (1 år, fornyes automatisk)",
+    'sub_terms': "Bruksvilkår (EULA)",
+    'sub_privacy': "Personvernerklæring",
     'sub_manage': 'Administrer eller si opp i App Store',
     'sub_info': 'Abonnementet sies opp i App Store (Innstillinger → navnet ditt → Abonnementer), ikke ved å fjerne appen. Å velge «Fjern meg helt» sier ikke opp et abonnement i App Store.',
     'sub_unavailable': 'App Store er ikke tilgjengelig akkurat nå.',
@@ -68,6 +92,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'For at alarmen skal synes og høres, må appen få vise varsler. Alarmen er tidssensitiv og kommer frem selv når Fokus er på. Står ringebryteren på lydløs, høres den ikke, men den vises og vibrerer.',
   },
   'fi': {
+    'sub_name': "FEEL/FINE OUT – vuositilaus (1 vuosi, uusiutuu automaattisesti)",
+    'sub_terms': "Käyttöehdot (EULA)",
+    'sub_privacy': "Tietosuojakäytäntö",
     'sub_manage': 'Hallitse tai peru App Storessa',
     'sub_info': 'Tilaus perutaan App Storessa (Asetukset → nimesi → Tilaukset), ei poistamalla sovellusta. ”Poista minut kokonaan” ei peru App Storen tilausta.',
     'sub_unavailable': 'App Store ei ole juuri nyt käytettävissä.',
@@ -76,6 +103,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'Jotta hälytys näkyy ja kuuluu, sovellus tarvitsee luvan näyttää ilmoituksia. Hälytys on aikasidonnainen ja tulee perille, vaikka keskittyminen olisi päällä. Jos soittokytkin on äänettömällä, se ei kuulu, mutta se näkyy ja värisee.',
   },
   'pt': {
+    'sub_name': "FEEL/FINE OUT – assinatura anual (1 ano, renovação automática)",
+    'sub_terms': "Termos de uso (EULA)",
+    'sub_privacy': "Política de privacidade",
     'sub_manage': 'Gerir ou cancelar na App Store',
     'sub_info': 'A subscrição cancela-se na App Store (Definições → o seu nome → Subscrições), não ao remover a app. Escolher «Remover-me por completo» não cancela uma subscrição da App Store.',
     'sub_unavailable': 'A App Store não está disponível de momento.',
@@ -84,6 +114,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'Para que o alarme seja visto e ouvido, a app precisa de permissão para mostrar notificações. O alarme é urgente e chega mesmo com um modo de foco ativo. Se o interruptor de toque estiver em silêncio, não se ouve, mas aparece e vibra.',
   },
   'it': {
+    'sub_name': "FEEL/FINE OUT – abbonamento annuale (1 anno, rinnovo automatico)",
+    'sub_terms': "Termini d'uso (EULA)",
+    'sub_privacy': "Informativa sulla privacy",
     'sub_manage': "Gestisci o disdici nell'App Store",
     'sub_info': "L'abbonamento si disdice nell'App Store (Impostazioni → il tuo nome → Abbonamenti), non eliminando l'app. Scegliere «Eliminami del tutto» non disdice un abbonamento dell'App Store.",
     'sub_unavailable': "L'App Store non è disponibile al momento.",
@@ -92,6 +125,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': "Perché l'allarme si veda e si senta, l'app deve poter mostrare notifiche. L'allarme è urgente e arriva anche con una modalità Full immersion attiva. Se l'interruttore suoneria è su silenzioso non si sente, ma compare e vibra.",
   },
   'uk': {
+    'sub_name': "FEEL/FINE OUT – річна підписка (1 рік, поновлюється автоматично)",
+    'sub_terms': "Умови використання (EULA)",
+    'sub_privacy': "Політика конфіденційності",
     'sub_manage': 'Керувати або скасувати в App Store',
     'sub_info': 'Підписку скасовують в App Store (Параметри → ваше імʼя → Підписки), а не видаленням застосунку. Вибір «Видалити мене повністю» не скасовує підписку в App Store.',
     'sub_unavailable': 'App Store зараз недоступний.',
@@ -100,6 +136,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'Щоб будильник було видно й чутно, застосунку потрібен дозвіл на сповіщення. Сигнал термінового рівня й надходить навіть з увімкненим режимом зосередження. Якщо перемикач дзвінка в беззвучному режимі, його не чутно, але він показується й вібрує.',
   },
   'ja': {
+    'sub_name': "FEEL/FINE OUT – 年間サブスクリプション（1年、自動更新）",
+    'sub_terms': "利用規約（EULA）",
+    'sub_privacy': "プライバシーポリシー",
     'sub_manage': 'App Storeで管理・解約',
     'sub_info': 'サブスクリプションはApp Store（設定 → ユーザ名 → サブスクリプション）で解約します。アプリを削除しても解約されません。「完全に削除」を選んでもApp Storeのサブスクリプションは解約されません。',
     'sub_unavailable': '現在App Storeを利用できません。',
@@ -108,6 +147,9 @@ const Map<String, Map<String, String>> iosStrings = {
     'perm_text': 'アラームを表示して鳴らすには、通知の許可が必要です。アラームは「即時通知」として、集中モード中でも届きます。着信/サイレントスイッチが消音のときは音は鳴りませんが、表示とバイブレーションは行われます。',
   },
   'zh': {
+    'sub_name': "FEEL/FINE OUT – 年度订阅（1年，自动续订）",
+    'sub_terms': "使用条款（EULA）",
+    'sub_privacy': "隐私政策",
     'sub_manage': '在 App Store 中管理或取消',
     'sub_info': '订阅需在 App Store 中取消（设置 → 你的姓名 → 订阅），删除应用不会取消订阅。选择“彻底删除我”也不会取消 App Store 订阅。',
     'sub_unavailable': 'App Store 当前不可用。',
