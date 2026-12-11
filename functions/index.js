@@ -38,6 +38,17 @@ const pairs = db.collection("once_pairs");
 
 const opts = { region: REGION };
 
+// Demokod för App Review: en fast kod som alltid fungerar och kopplar ihop
+// granskarens telefon med en låtsaspartner ("Demo (App Review)"). Partnern
+// startar direkt ett tillfälle mot granskaren med incheckning om 3 minuter,
+// så att hela flödet (ny koppling, tillfälle, larm) syns med en enda telefon.
+// Granskaren kan också starta egna tillfällen mot partnern.
+const DEMO_CODE = "424242";
+const DEMO_UID = "demo-app-review";
+const DEMO_NAME = "Demo (App Review)";
+const DEMO_PHONE = "+1 555 0100";
+const DEMO_DEADLINE_MS = 3 * 60 * 1000;
+
 function requireUid(request) {
   const uid = request.auth && request.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "not signed in");
@@ -159,6 +170,7 @@ exports.onceCreateCode = onCall(opts, async (request) => {
   await batch.commit();
   for (let i = 0; i < 10; i++) {
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+    if (code === DEMO_CODE) continue;
     const ref = codes.doc(code);
     try {
       await ref.create({ uid, name, expiresAt: Date.now() + CODE_VALID_MS });
@@ -178,6 +190,7 @@ exports.onceClaimCode = onCall(opts, async (request) => {
   const dev = await devices.doc(uid).get();
   const myName = dev.exists && dev.data().name;
   if (!myName) throw new HttpsError("failed-precondition", "no_name");
+  if (code === DEMO_CODE) return claimDemo(uid, myName);
 
   const result = await db.runTransaction(async (tx) => {
     const cref = codes.doc(code);
@@ -213,6 +226,30 @@ exports.onceClaimCode = onCall(opts, async (request) => {
   await push(result.owner, { type: "paired", pairId: result.pairId, name: myName });
   return { pairId: result.pairId, otherUid: result.owner, otherName: result.ownerName };
 });
+
+async function claimDemo(uid, myName) {
+  const pairId = [DEMO_UID, uid].sort().join("_");
+  const pref = pairs.doc(pairId);
+  const existing = await pref.get();
+  if (!existing.exists && await pairCount(uid) >= MAX_PAIRS) {
+    throw new HttpsError("resource-exhausted", "max_pairs");
+  }
+  const now = Date.now();
+  const sessionId = crypto.randomUUID();
+  const deadline = now + DEMO_DEADLINE_MS;
+  await pref.set({
+    members: [DEMO_UID, uid],
+    names: { [DEMO_UID]: DEMO_NAME, [uid]: myName },
+    createdAt: FieldValue.serverTimestamp(),
+    demo: true,
+    session: { id: sessionId, from: DEMO_UID, deadline, more: [], phone: DEMO_PHONE, startedAt: now },
+  });
+  await ensureFreePeriod(uid, now);
+  await push(uid, {
+    type: "start", pairId, sessionId, name: DEMO_NAME, deadline, phone: DEMO_PHONE, more: "",
+  }).catch(() => {});
+  return { pairId, otherUid: DEMO_UID, otherName: DEMO_NAME };
+}
 
 exports.onceListPairs = onCall(opts, async (request) => {
   const uid = requireUid(request);
@@ -251,7 +288,8 @@ exports.onceStart = onCall(opts, async (request) => {
     }
   }
   const more = list.slice(1);
-  if (data.session && data.session.from !== uid && data.session.deadline + SESSION_KEEP_MS > now) {
+  const isDemo = otherOf(data, uid) === DEMO_UID;
+  if (!isDemo && data.session && data.session.from !== uid && data.session.deadline + SESSION_KEEP_MS > now) {
     throw new HttpsError("failed-precondition", "other_active");
   }
   if (!(await pairCoverage(data, uid, now)).ok) {
@@ -263,7 +301,7 @@ exports.onceStart = onCall(opts, async (request) => {
     session: { id: sessionId, from: uid, deadline: dl, more, phone: ph, startedAt: now },
   });
   const myName = (data.names || {})[uid] || "?";
-  const delivered = await push(otherOf(data, uid), {
+  const delivered = isDemo ? 1 : await push(otherOf(data, uid), {
     type: "start", pairId: ref.id, sessionId, name: myName, deadline: dl, phone: ph,
     more: more.join(","),
   });
@@ -711,7 +749,7 @@ exports.onceAbandoned = onSchedule({ region: REGION, schedule: "every monday 04:
   const snap = await devices.get();
   for (const d of snap.docs) {
     const dev = d.data();
-    if (lastUse(dev) > now - ABANDON_MS) continue;
+    if (d.id === DEMO_UID || lastUse(dev) > now - ABANDON_MS) continue;
     await push(d.id, { type: "ping" }).catch(() => {});
     const after = await devData(d.id);
     if (!(after.tokens || []).length) await deleteUser(d.id);
